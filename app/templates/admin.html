@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="pt-32 pb-20 px-6 bg-[#0f0f0f] min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+            <div>
+                <span class="text-orange-500 font-bold tracking-[0.3em] uppercase text-[10px]">Administrator Dashboard</span>
+                <h1 class="text-5xl md:text-6xl font-black uppercase italic tracking-tighter mt-4 leading-none">
+                    STORE <span class="gradient-text">CONTROL.</span>
+                </h1>
+            </div>
+            <button onclick="document.getElementById('modalAdd').style.display='flex'" class="bg-orange-500 text-black px-8 py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-white transition-all transform hover:scale-105 shadow-lg shadow-orange-500/20">
+                + Add New Product
+            </button>
+        </div>
+
+        <div class="flex gap-8 mb-10 border-b border-white/5">
+            <button id="btn-tab-orders" onclick="showTab('orders')" class="pb-4 font-black uppercase text-xs tracking-widest transition-all text-white border-b-2 border-orange-500">
+                Orders Management
+            </button>
+            <button id="btn-tab-products" onclick="showTab('products')" class="pb-4 font-black uppercase text-xs tracking-widest transition-all text-gray-500 hover:text-white border-b-2 border-transparent">
+                Product Inventory
+            </button>
+        </div>
+
+        <div id="tab-orders" class="bg-[#141414] border border-white/5 rounded-[2.5rem] overflow-hidden shadow-2xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-white/5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-black">
+                            <th class="p-6">ID & Date</th>
+                            <th class="p-6">Ordered Products</th>
+                            <th class="p-6">Total Amount</th>
+                            <th class="p-6 text-center">Status Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        {% for order in orders %}
+                        <tr class="hover:bg-white/[0.02] transition">
+                            <td class="p-6">
+                                <p class="text-white font-bold text-sm">#SN-{{ order.id }}</p>
+                                <p class="text-gray-500 text-[10px] mt-1 uppercase">{{ order.order_date.strftime('%d %b %Y') }}</p>
+                            </td>
+                            <td class="p-6 text-xs text-gray-300">
+                                {% for item in order.items %}{{ item.name }}{{ "," if not loop.last }}{% endfor %}
+                            </td>
+                            <td class="p-6 text-orange-500 font-black italic">
+                                Rp {{ "{:,.0f}".format(order.total_amount).replace(',', '.') }}
+                            </td>
+                            <td class="p-6">
+                                <form action="{{ url_for('admin.update_status', order_id=order.id) }}" method="POST" class="flex items-center justify-center gap-2">
+                                    <select name="status" class="bg-black border border-white/10 text-white text-[10px] font-bold uppercase py-2 px-3 rounded-xl outline-none focus:border-orange-500 transition">
+                                        <option value="Processing" {{ 'selected' if order.status == 'Processing' }}>Processing</option>
+                                        <option value="Shipped" {{ 'selected' if order.status == 'Shipped' }}>Shipped</option>
+                                        <option value="Completed" {{ 'selected' if order.status == 'Completed' }}>Completed</option>
+                                    </select>
+                                    <button type="submit" class="bg-white text-black p-2 rounded-lg hover:bg-orange-500">✓</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-products" style="display:none;" class="bg-[#141414] border border-white/5 rounded-[2.5rem] overflow-hidden shadow-2xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-white/5 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-black">
+                            <th class="p-6">Item</th>
+                            <th class="p-6">Category</th>
+                            <th class="p-6">Price</th>
+                            <th class="p-6">Stock</th> <th class="p-6 text-center">Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        {% for p in products %}
+                        <tr class="hover:bg-white/[0.02] transition">
+                            <td class="p-6">
+                                <div class="flex items-center gap-4">
+                                    <img src="{{ url_for('static', filename=p.image_url.replace('static/', '')) }}" class="w-12 h-12 rounded-xl object-cover border border-white/10" onerror="this.src='https://placehold.co/100x100?text=SN'">
+                                    <div>
+                                        <p class="text-white font-black uppercase text-xs italic">{{ p.name }}</p>
+                                        <p class="text-gray-500 text-[10px] font-bold uppercase tracking-widest">{{ p.brand }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-6 text-[10px] text-orange-500 font-black uppercase">{{ p.category }}</td>
+                            <td class="p-6 text-white font-black italic">Rp {{ "{:,.0f}".format(p.price).replace(',', '.') }}</td>
+                            <td class="p-6">
+                                <span class="bg-white/5 px-3 py-1 rounded-full text-[10px] font-bold text-orange-500 border border-white/5">
+                                    {{ p.stok }} UNIT
+                                </span>
+                            </td>
+                            <td class="p-6">
+                                <div class="flex justify-center gap-2">
+                                    <button onclick='editModal("{{ p.id }}", "{{ p.name }}", "{{ p.brand }}", "{{ p.category }}", "{{ p.price }}", "{{ p.image_url }}", {{ p.description|tojson }}, "{{ p.stok }}")' 
+                                            class="p-3 bg-white/5 hover:bg-blue-500 text-blue-500 hover:text-white rounded-xl transition border border-white/5">✎</button>
+                                    <a href="{{ url_for('admin.delete_product', id=p.id) }}" onclick="return confirm('Hapus produk?')" 
+                                       class="p-3 bg-white/5 hover:bg-red-500 text-red-500 hover:text-white rounded-xl transition border border-white/5">✕</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="modalAdd" class="fixed inset-0 bg-black/95 z-[100] hidden items-center justify-center p-6 backdrop-blur-sm">
+    <div class="bg-[#141414] border border-white/10 p-10 rounded-[2.5rem] w-full max-w-4xl shadow-2xl overflow-y-auto no-scrollbar max-h-[90vh]">
+        <h2 class="text-3xl font-black text-white uppercase italic mb-8 tracking-tighter">Add <span class="text-orange-500">New Gear</span></h2>
+        <form action="{{ url_for('admin.add_product') }}" method="POST">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <input type="text" name="name" placeholder="Item Name" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-orange-500 transition outline-none" required>
+                    <input type="text" name="brand" placeholder="Brand Name" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-orange-500 transition outline-none" required>
+                    <select name="category" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-orange-500 transition outline-none appearance-none">
+                        <option value="Guitars">Guitars</option>
+                        <option value="Pianos">Pianos</option>
+                        <option value="Drums">Drums</option>
+                    </select>
+                </div>
+                <div class="space-y-4">
+                    <input type="number" name="price" placeholder="Price (Amount Only)" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-orange-500 transition outline-none" required>
+                    <input type="number" name="stok" placeholder="Initial Stock" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-orange-500 transition outline-none" required>
+                    <input type="text" name="image_url" placeholder="Path: static/gitar1.jpeg" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-[10px] font-mono focus:border-orange-500 transition outline-none">
+                    <textarea name="description" placeholder="Product Description" rows="3" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-orange-500 transition outline-none resize-none"></textarea>
+                </div>
+            </div>
+            <div class="flex gap-4 pt-8">
+                <button type="button" onclick="document.getElementById('modalAdd').style.display='none'" class="flex-1 bg-white/5 text-white py-4 rounded-2xl uppercase font-black text-[10px] tracking-widest">Cancel</button>
+                <button type="submit" class="flex-1 bg-orange-500 text-black py-4 rounded-2xl uppercase font-black text-[10px] tracking-widest">Save Gear</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modalEdit" class="fixed inset-0 bg-black/95 z-[100] hidden items-center justify-center p-6 backdrop-blur-sm">
+    <div class="bg-[#141414] border border-white/10 p-10 rounded-[2.5rem] w-full max-w-4xl shadow-2xl overflow-y-auto no-scrollbar max-h-[90vh]">
+        <h2 class="text-3xl font-black text-white uppercase italic mb-8 tracking-tighter">Edit <span class="text-blue-500">Gear</span></h2>
+        <form id="formEdit" method="POST">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <label class="text-[10px] font-bold text-gray-500 uppercase px-2">Product Name</label>
+                    <input type="text" id="edit_name" name="name" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-blue-500 transition outline-none" required>
+                    
+                    <label class="text-[10px] font-bold text-gray-500 uppercase px-2">Brand</label>
+                    <input type="text" id="edit_brand" name="brand" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-blue-500 transition outline-none" required>
+                    
+                    <label class="text-[10px] font-bold text-gray-500 uppercase px-2">Category</label>
+                    <select id="edit_category" name="category" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-blue-500 transition outline-none appearance-none">
+                        <option value="Guitars">Guitars</option>
+                        <option value="Pianos">Pianos</option>
+                        <option value="Drums">Drums</option>
+                    </select>
+                </div>
+                <div class="space-y-4">
+                    <label class="text-[10px] font-bold text-gray-500 uppercase px-2">Price</label>
+                    <input type="text" id="edit_price" name="price" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-blue-500 transition outline-none" required>
+                    
+                    <label class="text-[10px] font-bold text-gray-500 uppercase px-2">Current Stock</label>
+                    <input type="number" id="edit_stok" name="stok" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-blue-500 transition outline-none" required>
+                    
+                    <label class="text-[10px] font-bold text-gray-500 uppercase px-2">Image Path</label>
+                    <input type="text" id="edit_image" name="image_url" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-[10px] font-mono focus:border-blue-500 transition outline-none">
+                    
+                    <label class="text-[10px] font-bold text-gray-500 uppercase px-2">Description</label>
+                    <textarea id="edit_description" name="description" rows="3" class="w-full bg-black border border-white/5 p-4 rounded-2xl text-white text-sm focus:border-blue-500 transition outline-none resize-none"></textarea>
+                </div>
+            </div>
+            <div class="flex gap-4 pt-8">
+                <button type="button" onclick="document.getElementById('modalEdit').style.display='none'" class="flex-1 bg-white/5 text-white py-4 rounded-2xl uppercase font-black text-[10px] tracking-widest">Cancel</button>
+                <button type="submit" class="flex-1 bg-blue-500 text-white py-4 rounded-2xl uppercase font-black text-[10px] tracking-widest">Update Gear</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showTab(tab) {
+        const ordersTab = document.getElementById('tab-orders');
+        const productsTab = document.getElementById('tab-products');
+        const btnOrders = document.getElementById('btn-tab-orders');
+        const btnProducts = document.getElementById('btn-tab-products');
+
+        if (tab === 'orders') {
+            ordersTab.style.display = 'block';
+            productsTab.style.display = 'none';
+            btnOrders.className = "pb-4 font-black uppercase text-xs tracking-widest transition-all text-white border-b-2 border-orange-500";
+            btnProducts.className = "pb-4 font-black uppercase text-xs tracking-widest transition-all text-gray-500 hover:text-white border-b-2 border-transparent";
+        } else {
+            ordersTab.style.display = 'none';
+            productsTab.style.display = 'block';
+            btnProducts.className = "pb-4 font-black uppercase text-xs tracking-widest transition-all text-white border-b-2 border-orange-500";
+            btnOrders.className = "pb-4 font-black uppercase text-xs tracking-widest transition-all text-gray-500 hover:text-white border-b-2 border-transparent";
+        }
+    }
+
+    // UPDATE: Menambahkan parameter stok ke fungsi editModal
+    function editModal(id, name, brand, category, price, image, description, stok) {
+        document.getElementById('modalEdit').style.display = 'flex';
+        document.getElementById('formEdit').action = "/admin/edit_product/" + id;
+        document.getElementById('edit_name').value = name;
+        document.getElementById('edit_brand').value = brand;
+        document.getElementById('edit_category').value = category;
+        document.getElementById('edit_price').value = Math.round(price);
+        document.getElementById('edit_stok').value = stok; // Set nilai stok ke input modal
+        document.getElementById('edit_image').value = image;
+        document.getElementById('edit_description').value = description || "";
+    }
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('modalAdd')) document.getElementById('modalAdd').style.display = 'none';
+        if (event.target == document.getElementById('modalEdit')) document.getElementById('modalEdit').style.display = 'none';
+    }
+</script>
+{% endblock %}

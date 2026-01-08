@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% set hide_navbar = True %}
+
+{% block content %}
+<section class="pt-20 pb-20 px-6 bg-[#0f0f0f] min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <form action="{{ url_for('shop.process_payment') }}" method="POST">
+            <div class="mb-10">
+                <h1 class="text-4xl md:text-6xl font-black uppercase italic tracking-tighter leading-none">
+                    SECURE <span class="gradient-text">CHECKOUT.</span>
+                </h1>
+                <p class="text-gray-500 text-[10px] uppercase tracking-[0.3em] mt-2">Complete your premium instrument order</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="bg-[#141414] p-8 md:p-10 rounded-[2.5rem] border border-white/5 space-y-12">
+                    <div>
+                        <div class="flex items-center gap-4 mb-8">
+                            <span class="w-8 h-8 rounded-full bg-orange-600 flex items-center justify-center text-xs font-black text-white">1</span>
+                            <h2 class="text-xl font-black uppercase italic tracking-widest text-white">Shipping Details</h2>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Full Name</label>
+                                <input type="text" name="full_name" required placeholder="John Doe" class="w-full bg-[#0f0f0f] border border-white/10 rounded-xl px-5 py-4 text-sm text-white focus:border-orange-500 outline-none transition">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Phone Number</label>
+                                <input type="int" name="phone" required placeholder="+62..." class="w-full bg-[#0f0f0f] border border-white/10 rounded-xl px-5 py-4 text-sm text-white focus:border-orange-500 outline-none transition">
+                            </div>
+                            <div class="md:col-span-2 space-y-2">
+                                <label class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Complete Address</label>
+                                <textarea name="address" required rows="3" placeholder="Street Name, Building Number..." class="w-full bg-[#0f0f0f] border border-white/10 rounded-xl px-5 py-4 text-sm text-white focus:border-orange-500 outline-none transition"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-4 mb-8">
+                            <span class="w-8 h-8 rounded-full bg-orange-600 flex items-center justify-center text-xs font-black text-white">2</span>
+                            <h2 class="text-xl font-black uppercase italic tracking-widest text-white">Payment Method</h2>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {% for method in ['Bank Transfer', 'Credit Card', 'E-Wallet'] %}
+                            <label class="relative group cursor-pointer">
+                                <input type="radio" name="payment_method" value="{{ method }}" class="peer hidden" {{ 'checked' if loop.first }}>
+                                <div class="p-5 bg-[#0f0f0f] border border-white/10 rounded-2xl text-center peer-checked:border-orange-500 peer-checked:bg-orange-500/5 transition">
+                                    <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 peer-checked:text-orange-500">{{ method }}</p>
+                                </div>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#141414] p-8 md:p-10 rounded-[2.5rem] border border-white/5 shadow-2xl">
+                    <h2 class="text-xl font-black uppercase italic tracking-widest mb-8 text-white">Order Summary</h2>
+                    
+                    <div class="space-y-6 mb-10 max-h-[35vh] overflow-y-auto pr-2 custom-scrollbar">
+                        {% for item in items %}
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 bg-[#0f0f0f] rounded-lg overflow-hidden flex-shrink-0 border border-white/5">
+                                <img src="{{ url_for('static', filename=item.image) }}" 
+                                    class="w-full h-full object-cover" 
+                                    alt="{{ item.name }}"
+                                    onerror="this.src='https://placehold.co/400x400?text=Product'">
+                            </div>
+                            <div class="flex-1 text-white">
+                                <p class="text-xs font-black uppercase italic">{{ item.name }}</p>
+                                <p class="text-[10px] text-gray-500">Qty: 1</p>
+                            </div>
+                            <p class="text-xs font-bold italic text-white text-right">Rp {{ "{:,.0f}".format(total).replace(',', '.') }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="bg-[#0f0f0f] p-8 rounded-[2rem] space-y-4 border border-white/5">
+                        <div class="flex justify-between text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                            <span>Subtotal</span>
+                            <span class="text-white">Rp {{ "{:,.0f}".format(total).replace(',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                            <span>Shipping Fee</span>
+                            <span class="text-white">Rp {{ "{:,.0f}".format(shipping_fee).replace(',', '.') }}</span>
+                        </div>
+                        <div class="h-px bg-white/10 my-4"></div>
+                        <div class="flex justify-between items-end text-white">
+                            <span class="text-xs font-black uppercase tracking-widest">Total Payment</span>
+                            <span class="text-2xl font-black italic text-orange-500">
+                                Rp {{ "{:,.0f}".format(grand_total).replace(',', '.') }}
+                            </span>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-orange-600 text-white py-5 rounded-full font-black uppercase text-xs tracking-[0.3em] hover:bg-orange-500 transition-all duration-500 mt-6 shadow-xl shadow-orange-600/20 active:scale-95">
+                            Confirm & Pay Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

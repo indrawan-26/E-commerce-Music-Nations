@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SONIC NATION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f0f0f; color: white; }
+        .gradient-text {
+            background: linear-gradient(to right, #ea580c, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .animate-infinite-scroll:hover {
+            animation-play-state: paused;
+        }
+
+        .scroll-container {
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory; /* Membuat scroll "menempel" pada tiap produk */
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            gap: 24px;
+            padding-bottom: 20px; /* Ruang untuk scrollbar */
+        }
+
+        /* Styling Scrollbar Premium (Tipis & Orange) */
+        .scroll-container::-webkit-scrollbar {
+            height: 4px;
+        }
+        .scroll-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #ea580c; /* Warna Orange sesuai brand */
+            border-radius: 10px;
+        }
+
+        /* Snap alignment untuk item */
+        .scroll-item {
+            scroll-snap-align: start;
+            flex-shrink: 0;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+    {% if not hide_navbar %}
+    <nav class="fixed w-full z-50 p-6 flex justify-between bg-black/50 backdrop-blur-md">
+        <a href="/" class="font-black italic uppercase tracking-tighter text-xl">Sonic <span class="text-orange-500">Nation.</span></a>
+        
+        <div class="flex gap-6 text-[10px] font-bold uppercase tracking-widest items-center">
+            
+            {# JIKA BUKAN ADMIN, TAMPILKAN MENU PRODUK #}
+            {% if session.get('username') != 'admin' %}
+                <a href="/guitars" class="hover:text-orange-500">Guitars</a>
+                <a href="/pianos" class="hover:text-orange-500">Pianos</a>
+                <a href="/drums" class="hover:text-orange-500">Drums</a>
+            {% endif %}
+            
+            {# MENU KHUSUS ADMIN #}
+            {% if session.get('username') == 'admin' %}
+                <a href="/admin" class="text-orange-500 border border-orange-500/50 px-3 py-1 rounded-lg bg-orange-500/5">Admin Dashboard</a>
+            {% elif session.get('user_id') %}
+                {# MENU UNTUK USER BIASA YANG LOGIN #}
+                <a href="/orders" class="hover:text-orange-500">My Orders</a>
+            {% endif %}
+
+            {# LOGOUT ATAU LOGIN #}
+            {% if session.get('user_id') %}
+                <a href="/logout" class="text-red-500 hover:text-red-400 transition">Logout</a>
+            {% else %}
+                <a href="/login" class="hover:text-orange-500">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    {% if not hide_footer %}
+    <footer class="py-16 px-6 border-t border-white/10 bg-black text-white/70">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 text-center md:text-left">
+            
+            <div class="space-y-4">
+                <h3 class="text-white uppercase tracking-[0.3em] font-bold text-sm">Sonic Nation</h3>
+                <p class="text-[12px] leading-relaxed max-w-xs mx-auto md:mx-0">
+                    Penyedia perangkat audio premium untuk para profesional dan antusias musik. Kualitas tanpa kompromi untuk setiap detail suara.
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-white uppercase tracking-[0.3em] font-bold text-sm">Contact</h3>
+                <ul class="text-[12px] space-y-2">
+                    <li>Email: <a href="mailto:indrawan2603@gmail.com" class="hover:text-white transition-colors">indrawan2603@gmail.com</a></li>
+                    <li>WhatsApp: <a href="https://wa.me/6282284308627" class="hover:text-white transition-colors">+62 822 8430 8627</a></li>
+                    <li>Instagram: <a href="https://www.instagram.com/indrawan_a.s/" class="hover:text-white transition-colors">@sonic_nation</a></li>
+                    <li class="opacity-80">Yogyakarta, Indonesia</li>
+                </ul>
+            </div>
+
+        </div>
+    </footer>
+    {% endif %}
+    <footer>
+        <div class="mt-16 pt-8 border-t border-white/5 text-center">
+            <p class="text-[10px] uppercase tracking-[0.5em] opacity-40">
+                &copy; 2025 SONIC NATION PREMIUM GEAR. ALL RIGHTS RESERVED.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('productSlider');
+            if (!slider) return;
+
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            function autoScroll() {
+                if (!isDown) {
+                    // slider.scrollLeft += 1 menggerakkan konten ke KIRI
+                    // Jika ingin konten bergeser ke KANAN secara visual, gunakan -= 1
+                    slider.scrollLeft += 1; 
+
+                    // LOGIKA SEAMLESS LOOP:
+                    // Jika sudah mencapai setengah dari total lebar (karena kita duplikasi tadi),
+                    // reset ke posisi 0 secara instan sehingga mata tidak menyadarinya.
+                    if (slider.scrollLeft >= slider.scrollWidth / 2) {
+                        slider.scrollLeft = 0;
+                    }
+                }
+            }
+
+            let scrollInterval = setInterval(autoScroll, 20);
+
+            // Interaksi Mouse
+            slider.addEventListener('mouseenter', () => clearInterval(scrollInterval));
+            slider.addEventListener('mouseleave', () => {
+                if(!isDown) scrollInterval = setInterval(autoScroll, 20);
+            });
+
+            slider.addEventListener('mousedown', (e) => {
+                isDown = true;
+                startX = e.pageX - slider.offsetLeft;
+                scrollLeft = slider.scrollLeft;
+                slider.style.cursor = 'grabbing';
+            });
+
+            slider.addEventListener('mouseup', () => {
+                isDown = false;
+                slider.style.cursor = 'grab';
+            });
+
+            slider.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - slider.offsetLeft;
+                const walk = (x - startX) * 2;
+                slider.scrollLeft = scrollLeft - walk;
+            });
+        });
+    </script>
+</body>
+</html>

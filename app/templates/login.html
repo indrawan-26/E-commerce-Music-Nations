@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% set hide_navbar = True %}
+{% set hide_footer = True %}
+
+{% block content %}  <div class="min-h-[80vh] flex items-center justify-center px-6">
+    <div class="bg-[#161616] p-10 rounded-3xl border border-white/5 w-full max-w-md shadow-2xl">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-black uppercase italic tracking-tighter">Welcome <span class="text-orange-500">Back.</span></h2>
+            <p class="text-gray-500 text-xs uppercase tracking-widest mt-2 font-bold">Enter your credentials</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              {% if category != 'cart_success' %}
+                <div class="mb-6 p-4 bg-red-500/10 border border-red-500/50 text-red-500 text-xs font-bold rounded-xl text-center">
+                  {{ message }}
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="/login" method="POST" class="space-y-6">
+            <div class="space-y-2">
+                <label class="text-[10px] font-black uppercase tracking-widest text-gray-500 ml-1">Email Address</label>
+                <input type="email" name="email" required 
+                    class="w-full bg-black border border-white/5 rounded-xl px-5 py-4 text-sm focus:border-orange-500 outline-none transition text-white">
+            </div>
+            <div class="space-y-2">
+                <label class="text-[10px] font-black uppercase tracking-widest text-gray-500 ml-1">Password</label>
+                <input type="password" name="password" required 
+                    class="w-full bg-black border border-white/5 rounded-xl px-5 py-4 text-sm focus:border-orange-500 outline-none transition text-white">
+            </div>
+            <button type="submit" class="w-full bg-orange-500 text-black font-black uppercase py-5 rounded-xl hover:bg-white transition-all duration-300 tracking-[0.2em] text-xs shadow-lg shadow-orange-500/20">
+                Log In
+            </button>
+        </form>
+        
+        <p class="mt-10 text-center text-gray-500 text-xs font-bold tracking-widest uppercase">
+            No Account? <a href="/register" class="text-orange-500 hover:text-white transition">Sign Up Free</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

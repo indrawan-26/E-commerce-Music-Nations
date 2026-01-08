@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="pt-32 pb-20 px-6 bg-[#0f0f0f] min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-12 border-b border-white/5 pb-8">
+            <span class="text-orange-500 font-bold tracking-[0.3em] uppercase text-[10px]">Your Selection</span>
+            <h1 class="text-5xl md:text-7xl font-black uppercase italic tracking-tighter mt-4 leading-none">
+                SHOPPING <span class="gradient-text">CART.</span>
+            </h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <div class="lg:col-span-2 space-y-8">
+                {% if items %}
+                    {% for item in items %}
+                    <div class="flex flex-col md:flex-row items-center gap-6 bg-[#1a1a1a]/50 p-6 rounded-[2rem] border border-white/5 group hover:border-orange-500/30 transition-all duration-500 relative">
+                        <div class="w-full md:w-40 aspect-square overflow-hidden rounded-2xl bg-[#1a1a1a]">
+                            <img src="{{ url_for('static', filename=item.image) }}" 
+                                class="w-full h-full object-cover" 
+                                alt="{{ item.name }}"
+                                onerror="this.src='https://placehold.co/400x400?text=Product+Image'">
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <p class="text-orange-500 font-bold tracking-widest text-[9px] mb-1 uppercase">{{ item.brand }}</p>
+                            <h3 class="text-xl font-black uppercase italic text-white">{{ item.name }}</h3>
+                            <p class="text-gray-500 text-xs mt-1">Premium Instrument • Hardcase Included</p>
+                        </div>
+                        <div class="text-right min-w-[150px] flex flex-col items-end gap-3">
+                            <p class="text-white font-black italic">
+                                Rp {{ "{:,.0f}".format(item.price | float).replace(',', '.') }}
+                            </p>
+                            
+                            <a href="{{ url_for('shop.remove_from_cart', index=loop.index0) }}" 
+                               class="text-[9px] uppercase tracking-widest text-red-500 font-bold hover:text-red-400 transition-colors flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                Remove Item
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% with messages = get_flashed_messages(category_filter=["cart_success"]) %}
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="mb-6 p-4 bg-red-500/10 border border-red-500/50 text-red-500 text-xs font-bold rounded-xl text-center">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                {% else %}
+                    <div class="text-center py-20">
+                        <p class="text-gray-500 italic">Your cart is empty.</p>
+                        <a href="{{ url_for('shop.index') }}" class="text-orange-500 text-xs uppercase font-bold mt-4 block underline">Go Shopping</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="bg-white text-black p-10 rounded-[2.5rem] sticky top-32">
+                    <h2 class="text-3xl font-black uppercase italic tracking-tighter mb-8">Summary</h2>
+                    <div class="flex justify-between items-end mb-8">
+                        <span class="text-[10px] font-black uppercase tracking-widest">Total Amount</span>
+                        <span class="text-2xl font-black italic">
+                            Rp {{ "{:,.0f}".format(total).replace(',', '.') if total else '0' }}
+                        </span>
+                    </div>
+                    {% if items %}
+                    <a href="{{ url_for('shop.checkout') }}" class="block w-full bg-orange-600 text-white py-5 rounded-full font-black uppercase text-xs text-center tracking-[0.3em] hover:bg-black transition-all">
+                        Proceed to Checkout
+                    </a>
+                    {% else %}
+                    <button disabled class="block w-full bg-gray-300 text-gray-500 py-5 rounded-full font-black uppercase text-xs text-center tracking-[0.3em] cursor-not-allowed">
+                        Proceed to Checkout
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
